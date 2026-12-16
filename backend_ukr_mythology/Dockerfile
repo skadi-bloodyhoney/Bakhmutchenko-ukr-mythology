@@ -14,6 +14,7 @@ RUN --mount=type=secret,id=extra_ca,required=false \
     npm ci --omit=dev && npm cache clean --force
 
 COPY src ./src
+COPY database ./database
 
 # Запуск від непривілейованого користувача
 USER node
