@@ -22,7 +22,7 @@ async function start() {
   try {
     await sequelize.authenticate();
     await sequelize.sync();
-    app.listen(PORT, () => console.log(`Server running on http://localhost:${PORT}`));
+    app.listen(PORT, () => console.info(`Server running on http://localhost:${PORT}`));
   } catch (error) {
     console.error('Не вдалося підключитися до MySQL:', error.message);
     process.exit(1);

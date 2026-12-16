@@ -7,11 +7,11 @@ async function getAll(req, res, next) {
   try {
     const { search, type, categoryId, regionId, published } = req.query;
     const where = {};
-    if (search) where[Op.or] = [
+    if (search) {where[Op.or] = [
       { name: { [Op.like]: `%${search}%` } },
       { shortDescription: { [Op.like]: `%${search}%` } },
       { description: { [Op.like]: `%${search}%` } }
-    ];
+    ];}
     if (type) where.type = type;
     if (categoryId) where.categoryId = categoryId;
     if (regionId) where.regionId = regionId;

@@ -30,7 +30,7 @@ function App() {
 
       const data = await response.json()
       setResults(data.data || [])
-    } catch (err) {
+    } catch {
       setError('Не вдалося підключитися до сервера.')
       setResults([])
     } finally {
