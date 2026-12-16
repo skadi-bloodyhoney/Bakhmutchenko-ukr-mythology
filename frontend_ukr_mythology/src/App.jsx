@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import './App.css'
 
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000'
+
 function App() {
   const [search, setSearch] = useState('')
   const [results, setResults] = useState([])
@@ -21,7 +23,7 @@ function App() {
 
     try {
       const response = await fetch(
-        `http://localhost:3000/api/mythological-objects?search=${encodeURIComponent(search)}`
+        `${API_URL}/api/mythological-objects?search=${encodeURIComponent(search)}`
       )
 
       if (!response.ok) {
