@@ -1,0 +1,42 @@
+# Локальний запуск backend + MySQL однією командою:
+#   docker compose up --build
+# Змінні беруться з файлу .env поруч (див. .env.example).
+
+services:
+  db:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Вкажіть MYSQL_ROOT_PASSWORD у .env}
+      MYSQL_DATABASE: ukrainian_mythology
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci"]
+    volumes:
+      - db_data:/var/lib/mysql
+      - ./backend_ukr_mythology/database/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./backend_ukr_mythology/database/seed.sql:/docker-entrypoint-initdb.d/02-seed.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-p${MYSQL_ROOT_PASSWORD}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  backend:
+    build: ./backend_ukr_mythology
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PORT: 3000
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_NAME: ukrainian_mythology
+      DB_USER: root
+      DB_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      ADMIN_API_KEY: ${ADMIN_API_KEY:-}
+      CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:5173}
+    ports:
+      - "${BACKEND_PORT:-3000}:3000"
+
+volumes:
+  db_data:

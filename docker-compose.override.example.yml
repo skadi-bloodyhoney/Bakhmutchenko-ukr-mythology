@@ -1,0 +1,12 @@
+# Лише для локальної збірки, якщо антивірус (наприклад, Avast) перевіряє HTTPS
+# і npm у контейнері пише UNABLE_TO_VERIFY_LEAF_SIGNATURE.
+# Скопіюйте у docker-compose.override.yml і вкажіть шлях до кореневого сертифіката антивірусу.
+services:
+  backend:
+    build:
+      secrets:
+        - extra_ca
+
+secrets:
+  extra_ca:
+    file: "C:/ProgramData/Avast Software/Avast/wscert.pem"

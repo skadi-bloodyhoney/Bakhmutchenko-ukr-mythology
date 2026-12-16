@@ -7,24 +7,30 @@ Node.js, Express, MySQL, Sequelize ORM, REST API, JSON, express-validator, Helme
 
 ## Запуск
 1. Встановити Node.js та MySQL.
-2. Виконати `database/schema.sql` у MySQL.
-3. Скопіювати `.env.example` у `.env` та вказати параметри MySQL.
+2. Виконати `database/schema.sql`, за потреби — `database/seed.sql` (тестові дані).
+3. Скопіювати `.env.example` у `.env` та вказати параметри MySQL, `ADMIN_API_KEY` і `CORS_ORIGIN`.
 4. Виконати `npm install`.
-5. Запустити `npm start`.
+5. Запустити `npm start`. Перевірка коду: `npm run lint`.
 
 Сервер: `http://localhost:3000`.
+
+### Через Docker
+У корені репозиторію: скопіювати `.env.example` у `.env`, потім `docker compose up --build`.
+Розгортання на хостингу описано в `docs/DEPLOY.md`.
 
 ## Основні маршрути
 - GET `/api/health`
 - GET `/api/mythological-objects`
 - GET `/api/mythological-objects/:id`
-- POST `/api/mythological-objects`
-- PUT `/api/mythological-objects/:id`
-- DELETE `/api/mythological-objects/:id`
+- POST `/api/mythological-objects` *
+- PUT `/api/mythological-objects/:id` *
+- DELETE `/api/mythological-objects/:id` *
 - GET `/api/meta/categories`
 - GET `/api/meta/regions`
 - GET `/api/meta/sources`
 
-Для каталогу підтримуються параметри `search`, `type`, `categoryId`, `regionId`, `published`.
+\* потрібен заголовок `X-API-Key` зі значенням `ADMIN_API_KEY`, інакше 401.
+
+Для каталогу підтримуються параметри `search` (до 100 символів), `type`, `categoryId`, `regionId`. Публічний API повертає лише опубліковані записи.
 
 `node_modules` і `.env` не включені до архіву.
