@@ -1,24 +1,28 @@
 # Розгортання (Go Live)
 
-Схема: **GitHub** (код) → **Railway** (MySQL + backend у Docker) → **Vercel** (frontend).
-Render.com теж підходить для backend, але безкоштовної MySQL там немає, тому базу все одно доведеться брати на Railway.
+Схема: **GitHub** (код) → **Railway** (один проєкт із трьох сервісів: MySQL, backend у Docker, frontend).
+
+| Що | Адреса |
+|---|---|
+| Сайт | https://ukr-mythology-bakhmutchenko.up.railway.app |
+| API | https://bakhmutchenko-ukr-mythology-production.up.railway.app/api/health |
+| Код | https://github.com/skadi-bloodyhoney/Bakhmutchenko-ukr-mythology |
+
+Render.com не підійшов, бо безкоштовної MySQL там немає. Vercel для frontend спочатку планувався, але реєстрацію там не вдалося підтвердити телефоном, тому frontend теж розміщено на Railway.
 
 ## 1. GitHub
 
-1. Створіть порожній репозиторій `ukr-mythology` на github.com, без README.
-2. У теці проєкту виконайте:
-
 ```powershell
-git remote add origin https://github.com/<ваш-логін>/ukr-mythology.git
-git push -u origin master --tags
+git remote add github https://github.com/skadi-bloodyhoney/Bakhmutchenko-ukr-mythology.git
+git push -u github master --tags
 ```
 
 ## 2. Railway: база даних і backend
 
-1. Увійдіть на railway.app через GitHub → **New Project → Deploy from GitHub repo** → оберіть `ukr-mythology`.
-2. У налаштуваннях сервісу (**Settings**) вкажіть **Root Directory**: `backend_ukr_mythology`. Railway сам знайде `Dockerfile`.
-3. У тому ж проєкті натисніть **+ New → Database → MySQL**.
-4. У сервісі backend відкрийте **Variables** і додайте:
+1. railway.com → **New Project → GitHub Repository** → репозиторій. Railway має доступ лише до цього репозиторію (**Configure GitHub App → Only select repositories**).
+2. **Settings → Root Directory**: `/backend_ukr_mythology`. Railway збирає звичайний `Dockerfile`.
+3. **+ Add → Database → MySQL**.
+4. У сервісі backend → **Variables**:
 
 | Змінна | Значення |
 |---|---|
@@ -27,25 +31,26 @@ git push -u origin master --tags
 | `DB_NAME` | `${{MySQL.MYSQLDATABASE}}` |
 | `DB_USER` | `${{MySQL.MYSQLUSER}}` |
 | `DB_PASSWORD` | `${{MySQL.MYSQLPASSWORD}}` |
-| `ADMIN_API_KEY` | довгий випадковий рядок (не показуйте нікому) |
-| `CORS_ORIGIN` | адреса фронтенду з кроку 3, наприклад `https://ukr-mythology.vercel.app` |
+| `PORT` | `3000` |
+| `ADMIN_API_KEY` | довгий випадковий рядок (не показуйте нікому, не комітьте) |
+| `CORS_ORIGIN` | адреса frontend з кроку 3 |
 
-`PORT` Railway задає сам.
+5. **Settings → Deploy → Pre-deploy Command**: `node src/db/init.js`. Скрипт створює таблиці зі `schema.sql` і додає тестові дані з `seed.sql`, лише якщо каталог порожній, тому його безпечно запускати перед кожним розгортанням.
+6. **Settings → Networking → Generate Domain**, порт `3000`.
+7. Перевірка: `/api/health` повертає `{"status":"ok",...}`.
 
-5. **Settings → Networking → Generate Domain**. Ви отримаєте адресу на кшталт `https://ukr-mythology-production.up.railway.app`.
-6. Таблиці створить сам сервер під час першого запуску (`sequelize.sync()`). Тестові дані завантажте один раз: у сервісі MySQL відкрийте **Data → Query** і виконайте вміст `backend_ukr_mythology/database/seed.sql` без рядка `USE ukrainian_mythology;`.
-7. Перевірте: `https://<адреса-backend>/api/health` має повернути `{"status":"ok",...}`.
+Railway не підтримує `RUN --mount=type=secret` у Dockerfile. Тому варіант із сертифікатом антивірусу (Avast перевіряє HTTPS і npm у контейнері не довіряє з'єднанню) винесено в `Dockerfile.local`, який використовується лише локально через `docker-compose.override.yml`.
 
-## 3. Vercel: frontend
+## 3. Railway: frontend
 
-1. vercel.com → **Add New → Project** → оберіть репозиторій.
-2. **Root Directory**: `frontend_ukr_mythology`, Framework: Vite (визначиться сам).
-3. **Environment Variables**: `VITE_API_URL` = адреса backend з кроку 2.5, без `/` у кінці.
-4. **Deploy**. Отримане посилання (`https://….vercel.app`) впишіть у `CORS_ORIGIN` на Railway і перезапустіть backend.
+1. У тому ж проєкті **+ Add → GitHub Repository** → той самий репозиторій.
+2. **Root Directory**: `/frontend_ukr_mythology`. Railway визначає Vite і віддає зібрану статику.
+3. **Variables**: `VITE_API_URL` = адреса backend без `/` у кінці. Змінна потрібна під час збірки, тому після її зміни треба перезапустити деплой.
+4. **Networking → Generate Domain** (порт `8080`), за потреби змініть назву піддомену.
+5. Отриману адресу впишіть у `CORS_ORIGIN` сервісу backend.
 
 ## 4. Перевірка
 
-- Відкрийте посилання Vercel, знайдіть «Мавка»: має з'явитися картка.
-- `DELETE` без ключа має повертати 401.
-
-Публічне посилання додайте у звіт і фінальну презентацію.
+- На сайті пошук «Мавка» показує картку.
+- `DELETE /api/mythological-objects/1` без ключа повертає 401, `?categoryId=abc` — 400.
+- Запит з `Origin: https://evil.example` не отримує заголовка `Access-Control-Allow-Origin`.
