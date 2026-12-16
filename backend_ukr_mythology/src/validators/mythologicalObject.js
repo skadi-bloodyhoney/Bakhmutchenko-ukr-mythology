@@ -1,4 +1,4 @@
-const { body, param } = require('express-validator');
+const { body, param, query } = require('express-validator');
 
 const idValidation = [param('id').isInt({ min: 1 }).withMessage('ID має бути додатним цілим числом')];
 
@@ -13,4 +13,11 @@ const createValidation = [
   body('isPublished').optional().isBoolean()
 ];
 
-module.exports = { idValidation, createValidation };
+const listValidation = [
+  query('search').optional().isString().trim().isLength({ max: 100 }).withMessage('Пошуковий запит — до 100 символів'),
+  query('categoryId').optional().isInt({ min: 1 }).withMessage('categoryId має бути додатним цілим числом'),
+  query('regionId').optional().isInt({ min: 1 }).withMessage('regionId має бути додатним цілим числом'),
+  query('type').optional().isString().trim().isLength({ max: 100 })
+];
+
+module.exports = { idValidation, createValidation, listValidation };
