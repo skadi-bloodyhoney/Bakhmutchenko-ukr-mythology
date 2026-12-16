@@ -1,0 +1,6 @@
+
+C:\Users\Ira\Documents\ukr_mythology_practice2\frontend_ukr_mythology\src\App.jsx
+  33:14  error  'err' is defined but never used  no-unused-vars
+
+✖ 1 problem (1 error, 0 warnings)
+

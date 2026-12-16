@@ -1,0 +1,20 @@
+
+C:\Users\Ira\Documents\ukr_mythology_practice2\backend_ukr_mythology\src\config\database.js
+  15:1  warning  Expected indentation of 6 spaces but found 8  indent
+  19:1  warning  Expected indentation of 6 spaces but found 8  indent
+  20:1  warning  Expected indentation of 6 spaces but found 8  indent
+  22:1  warning  Expected indentation of 2 spaces but found 0  indent
+
+C:\Users\Ira\Documents\ukr_mythology_practice2\backend_ukr_mythology\src\controllers\mythologicalObjects.js
+  10:17  error  Expected { after 'if' condition  curly
+
+C:\Users\Ira\Documents\ukr_mythology_practice2\backend_ukr_mythology\src\middleware\errorHandler.js
+  2:3  warning  Unexpected console statement  no-console
+
+C:\Users\Ira\Documents\ukr_mythology_practice2\backend_ukr_mythology\src\server.js
+  25:28  warning  Unexpected console statement  no-console
+  27:5   warning  Unexpected console statement  no-console
+
+✖ 8 problems (1 error, 7 warnings)
+  1 error and 4 warnings potentially fixable with the `--fix` option.
+
