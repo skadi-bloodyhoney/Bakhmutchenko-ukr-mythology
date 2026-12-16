@@ -1,0 +1,10 @@
+$ docker compose up --build -d   # успішно
+
+SERVICE   IMAGE                             STATUS                    PORTS
+backend   ukr_mythology_practice2-backend   Up 12 seconds (healthy)   0.0.0.0:3200->3000/tcp, [::]:3200->3000/tcp
+db        mysql:8.4                         Up 38 seconds (healthy)   3306/tcp, 33060/tcp
+
+GET /api/health -> {"status":"ok","service":"Ukrainian Mythology API"}
+GET /api/mythological-objects -> count=6: Велес, Водяник, Мавка, Мати Сира Земля, Перун, Русалка
+GET /api/mythological-objects?categoryId=abc -> 400
+DELETE /api/mythological-objects/1 без ключа -> 401
