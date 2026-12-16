@@ -1,4 +1,3 @@
-# syntax=docker/dockerfile:1
 # Backend API «Українська міфологія»
 FROM node:24-alpine
 
@@ -7,11 +6,7 @@ ENV NODE_ENV=production
 
 # Спочатку лише файли залежностей — шар кешується, поки вони не змінюються
 COPY package.json package-lock.json ./
-# extra_ca — необов'язковий сертифікат для локальної збірки за антивірусом,
-# що перевіряє HTTPS (див. docker-compose.override.example.yml). На хостингу не потрібен.
-RUN --mount=type=secret,id=extra_ca,required=false \
-    if [ -f /run/secrets/extra_ca ]; then export NODE_EXTRA_CA_CERTS=/run/secrets/extra_ca; fi; \
-    npm ci --omit=dev && npm cache clean --force
+RUN npm ci --omit=dev && npm cache clean --force
 
 COPY src ./src
 COPY database ./database
