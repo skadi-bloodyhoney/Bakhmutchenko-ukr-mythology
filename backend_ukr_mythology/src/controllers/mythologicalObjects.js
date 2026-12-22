@@ -1,5 +1,5 @@
-const { Op } = require('sequelize');
 const { MythologicalObject, Category, Region, Source } = require('../models');
+const { buildListFilter } = require('../utils/listFilter');
 
 const include = [Category, Region, Source];
 
@@ -11,20 +11,7 @@ const WRITABLE_FIELDS = [
 
 async function getAll(req, res, next) {
   try {
-    const { search, type, categoryId, regionId } = req.query;
-    // Публічний API показує лише опубліковані записи.
-    const where = { isPublished: true };
-    if (search) {
-      where[Op.or] = [
-        { name: { [Op.like]: `%${search}%` } },
-        { shortDescription: { [Op.like]: `%${search}%` } },
-        { description: { [Op.like]: `%${search}%` } }
-      ];
-    }
-    if (type) where.type = type;
-    if (categoryId) where.categoryId = categoryId;
-    if (regionId) where.regionId = regionId;
-
+    const where = buildListFilter(req.query);
     const items = await MythologicalObject.findAll({
       where, include, order: [['name', 'ASC']]
     });

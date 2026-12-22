@@ -4,3 +4,5 @@ npm-debug.log
 eslint.config.js
 Dockerfile
 .dockerignore
+tests
+coverage
