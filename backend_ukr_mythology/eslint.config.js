@@ -12,7 +12,7 @@ module.exports = [
     },
     rules: {
       'no-unused-vars': ['error', { argsIgnorePattern: '^next$' }],
-      'no-console': ['warn', { allow: ['error', 'info'] }],
+      'no-console': 'error',
       eqeqeq: 'error',
       curly: ['error', 'multi-line'],
       'prefer-const': 'error',

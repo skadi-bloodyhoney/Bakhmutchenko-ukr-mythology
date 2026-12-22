@@ -5,6 +5,7 @@ require('dotenv').config();
 const fs = require('fs');
 const path = require('path');
 const mysql = require('mysql2/promise');
+const logger = require('../config/logger');
 
 const DB_DIR = path.join(__dirname, '..', '..', 'database');
 
@@ -30,14 +31,14 @@ async function main() {
 
   try {
     await connection.query(readSql('schema.sql'));
-    console.info('Schema is ready');
+    logger.info('Schema is ready');
 
     const [rows] = await connection.query('SELECT COUNT(*) AS count FROM mythological_objects');
     if (rows[0].count === 0) {
       await connection.query(readSql('seed.sql'));
-      console.info('Seed data inserted');
+      logger.info('Seed data inserted');
     } else {
-      console.info(`Seed skipped: ${rows[0].count} objects already exist`);
+      logger.info('Seed skipped', { existingObjects: rows[0].count });
     }
   } finally {
     await connection.end();
@@ -45,6 +46,6 @@ async function main() {
 }
 
 main().catch((error) => {
-  console.error('Database init failed:', error.message);
-  process.exit(1);
+  logger.error('Database init failed', { error: error.name, stack: error.stack });
+  process.exitCode = 1;
 });

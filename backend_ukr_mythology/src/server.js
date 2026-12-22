@@ -5,10 +5,15 @@ const helmet = require('helmet');
 const { sequelize } = require('./models');
 const apiRoutes = require('./routes');
 const errorHandler = require('./middleware/errorHandler');
+const { requestLogger } = require('./middleware/requestLogger');
+const logger = require('./config/logger');
 
 const app = express();
 const PORT = Number(process.env.PORT || 3000);
 
+// Хостинг стоїть за одним проксі: без цього req.ip — адреса проксі, а не клієнта
+app.set('trust proxy', 1);
+app.use(requestLogger);
 app.use(helmet());
 const allowedOrigins = (process.env.CORS_ORIGIN || '')
   .split(',')
@@ -27,10 +32,11 @@ async function start() {
   try {
     await sequelize.authenticate();
     await sequelize.sync();
-    app.listen(PORT, () => console.info(`Server running on http://localhost:${PORT}`));
+    app.listen(PORT, () => logger.info('Server started', { port: PORT }));
   } catch (error) {
-    console.error('Не вдалося підключитися до MySQL:', error.message);
-    process.exit(1);
+    logger.error('Не вдалося підключитися до MySQL', { error: error.name, stack: error.stack });
+    process.exitCode = 1;
+    await sequelize.close();
   }
 }
 
