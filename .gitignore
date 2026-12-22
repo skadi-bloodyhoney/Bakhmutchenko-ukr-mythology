@@ -2,3 +2,4 @@
 node_modules/
 dist/
 docker-compose.override.yml
+__pycache__/
