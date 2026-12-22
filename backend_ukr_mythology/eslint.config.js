@@ -21,4 +21,9 @@ module.exports = [
       quotes: ['warn', 'single', { avoidEscape: true }],
     },
   },
+  {
+    files: ['tests/**/*.js'],
+    languageOptions: { globals: { ...globals.jest } },
+  },
+  { ignores: ['coverage/'] },
 ];
