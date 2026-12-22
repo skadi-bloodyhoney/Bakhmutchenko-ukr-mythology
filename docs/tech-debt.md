@@ -12,3 +12,4 @@
 | TD-05 | Відкритий CORS | Дозволяти лише домени зі змінної `CORS_ORIGIN` (через кому); без змінної — усі, для локальної розробки. | Medium | Виконано |
 | TD-06 | Монолітний компонент App.jsx | Винести `SearchResults`, `ObjectDetails`, `CategoryCards` в окремі компоненти. | Medium | У беклозі (Tech Debt) |
 | TD-07 | Вразливі залежності | Backend: body-parser (high), qs, semver, uuid (moderate). Frontend: vite, source-map-js (high). Оновити через `npm audit fix`. | High | Виконано частково (uuid у складі sequelize) |
+| TD-08 | Вразливість mysql2 ≤ 3.24.6 (GHSA-f763-mv98-7rv9) | Оновити до 3.27.0; після оновлення дозволити `allowPublicKeyRetrieval`, інакше вхід не вдається після перезапуску MySQL. | High | Виконано |

@@ -3,7 +3,7 @@
 Back-end частина навчального вебпроєкту для систематизації та дослідження української міфології.
 
 ## Технології
-Node.js, Express, MySQL, Sequelize ORM, REST API, JSON, express-validator, Helmet, CORS.
+Node.js, Express, MySQL, Sequelize ORM, REST API, JSON, express-validator, Helmet, CORS, Winston, Jest.
 
 ## Запуск
 1. Встановити Node.js та MySQL.
@@ -18,8 +18,17 @@ Node.js, Express, MySQL, Sequelize ORM, REST API, JSON, express-validator, Helme
 У корені репозиторію: скопіювати `.env.example` у `.env`, потім `docker compose up --build`.
 Розгортання на хостингу описано в `docs/DEPLOY.md`.
 
+## Тести
+- `npm test` — модульні тести й тести API (Jest, supertest), база не потрібна.
+- `npm run test:coverage` — покриття, поріг 60 % рядків.
+- `tests/postman/` — колекція Postman; ручні тест-кейси — `docs/test-cases.md`.
+- Стрес-тест: `load-tests/locustfile.py`, результати — `docs/load-test.md`.
+
+## Журнал
+Winston пише JSON у stdout. `LOG_LEVEL` задає рівень, `LOG_COLOR=true` вмикає кольори. Заголовки й тіло запитів не логуються.
+
 ## Основні маршрути
-- GET `/api/health`
+- GET `/api/health` — 200, якщо є з'єднання з базою, інакше 503
 - GET `/api/mythological-objects`
 - GET `/api/mythological-objects/:id`
 - POST `/api/mythological-objects` *
