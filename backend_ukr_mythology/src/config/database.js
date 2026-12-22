@@ -13,6 +13,9 @@ const sequelize = new Sequelize(
 
     dialectOptions: {
       charset: 'utf8mb4',
+      // mysql2 ≥ 3.27 без TLS не запитує ключ MySQL для caching_sha2_password, і після
+      // перезапуску бази вхід не вдається. База доступна лише у внутрішній мережі.
+      allowPublicKeyRetrieval: true,
     },
 
     define: {
