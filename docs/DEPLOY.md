@@ -1,6 +1,6 @@
 # Розгортання (Go Live)
 
-Схема: **GitHub** (код) → **Railway** (один проєкт із трьох сервісів: MySQL, backend у Docker, frontend).
+Схема: **GitHub** (код) → **Railway** (один проєкт із трьох сервісів: MySQL, backend і frontend у Docker).
 
 | Що | Адреса |
 |---|---|
@@ -44,8 +44,8 @@ Railway не підтримує `RUN --mount=type=secret` у Dockerfile. Том�
 ## 3. Railway: frontend
 
 1. У тому ж проєкті **+ Add → GitHub Repository** → той самий репозиторій.
-2. **Root Directory**: `/frontend_ukr_mythology`. Railway визначає Vite і віддає зібрану статику.
-3. **Variables**: `VITE_API_URL` = адреса backend без `/` у кінці. Змінна потрібна під час збірки, тому після її зміни треба перезапустити деплой.
+2. **Root Directory**: `/frontend_ukr_mythology`. Railway збирає `Dockerfile`: Vite готує статику, а nginx віддає її із заголовками безпеки.
+3. **Variables**: `VITE_API_URL` = адреса backend без `/` у кінці. Змінна потрібна під час збірки (адреса потрапляє в код і в Content-Security-Policy), тому після її зміни треба перезапустити деплой.
 4. **Networking → Generate Domain** (порт `8080`), за потреби змініть назву піддомену.
 5. Отриману адресу впишіть у `CORS_ORIGIN` сервісу backend.
 
@@ -53,4 +53,5 @@ Railway не підтримує `RUN --mount=type=secret` у Dockerfile. Том�
 
 - На сайті пошук «Мавка» показує картку.
 - `DELETE /api/mythological-objects/1` без ключа повертає 401, `?categoryId=abc` — 400.
+- У відповіді сайту є заголовки `Content-Security-Policy`, `X-Frame-Options` і `Strict-Transport-Security`.
 - Запит з `Origin: https://evil.example` не отримує заголовка `Access-Control-Allow-Origin`.

@@ -3,6 +3,7 @@
 Запуск лише проти власного сервера:
     pip install -r load-tests/requirements.txt
     locust -f load-tests/locustfile.py --host http://localhost:3000
+Перед тестом підніміть ліміт запитів сервера: RATE_LIMIT_MAX=1000000.
 Адресу сайту задає змінна FRONTEND_URL (типово http://localhost:4173, команда npm run preview).
 """
 import os

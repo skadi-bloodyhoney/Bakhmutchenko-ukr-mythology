@@ -1,0 +1,96 @@
+openapi: 3.0.3
+info:
+  title: API «Українська міфологія»
+  description: Каталог міфологічних об'єктів. Читання відкрите, зміна даних — лише з ключем адміністратора.
+  version: 1.3.0
+servers:
+  - url: http://localhost:3000
+tags:
+  - name: objects
+  - name: meta
+  - name: service
+paths:
+  /api/health:
+    get:
+      tags: [service]
+      summary: Готовність сервера й бази
+      responses:
+        '200': { description: Сервер і база працюють }
+        '503': { description: Немає з'єднання з базою }
+  /api/mythological-objects:
+    get:
+      tags: [objects]
+      summary: Список опублікованих об'єктів
+      parameters:
+        - { name: search, in: query, schema: { type: string, maxLength: 100 }, example: Мавка }
+        - { name: type, in: query, schema: { type: string, maxLength: 100 }, example: Бог }
+        - { name: categoryId, in: query, schema: { type: integer, minimum: 1 }, example: 1 }
+        - { name: regionId, in: query, schema: { type: integer, minimum: 1 }, example: 1 }
+      responses:
+        '200': { description: Знайдені об'єкти та їх кількість }
+        '400': { description: Некоректний параметр }
+    post:
+      tags: [objects]
+      summary: Створити об'єкт
+      security: [{ adminKey: [] }]
+      requestBody: { $ref: '#/components/requestBodies/Object' }
+      responses:
+        '201': { description: Створено }
+        '400': { description: Помилка валідації }
+        '401': { description: Немає ключа або ключ неправильний }
+  /api/mythological-objects/{id}:
+    get:
+      tags: [objects]
+      summary: Один об'єкт
+      parameters: [{ name: id, in: path, required: true, schema: { type: integer, minimum: 1 }, example: 1 }]
+      responses:
+        '200': { description: Об'єкт }
+        '404': { description: Не знайдено }
+    put:
+      tags: [objects]
+      summary: Змінити об'єкт
+      parameters: [{ name: id, in: path, required: true, schema: { type: integer, minimum: 1 }, example: 2 }]
+      security: [{ adminKey: [] }]
+      requestBody: { $ref: '#/components/requestBodies/Object' }
+      responses:
+        '200': { description: Змінено }
+        '400': { description: Помилка валідації }
+        '401': { description: Немає ключа або ключ неправильний }
+        '404': { description: Не знайдено }
+    delete:
+      tags: [objects]
+      summary: Видалити об'єкт
+      parameters: [{ name: id, in: path, required: true, schema: { type: integer, minimum: 1 }, example: 6 }]
+      security: [{ adminKey: [] }]
+      responses:
+        '200': { description: Видалено }
+        '401': { description: Немає ключа або ключ неправильний }
+        '404': { description: Не знайдено }
+  /api/meta/categories:
+    get: { tags: [meta], summary: Категорії, responses: { '200': { description: Список категорій } } }
+  /api/meta/regions:
+    get: { tags: [meta], summary: Регіони, responses: { '200': { description: Список регіонів } } }
+  /api/meta/sources:
+    get: { tags: [meta], summary: Джерела, responses: { '200': { description: Список джерел } } }
+components:
+  securitySchemes:
+    adminKey: { type: apiKey, in: header, name: X-API-Key }
+  requestBodies:
+    Object:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [name, type, shortDescription, description]
+            properties:
+              name: { type: string, minLength: 2, maxLength: 180, example: Домовик }
+              type: { type: string, minLength: 2, maxLength: 100, example: Дух }
+              shortDescription: { type: string, minLength: 5, maxLength: 500, example: Дух-охоронець дому. }
+              description: { type: string, minLength: 10, maxLength: 10000, example: Домовик живе в хаті та оберігає родину. }
+              imageUrl: { type: string, format: uri, maxLength: 500, nullable: true, example: 'https://example.com/domovyk.jpg' }
+              symbols: { type: string, maxLength: 5000, nullable: true, example: піч }
+              myths: { type: string, maxLength: 5000, nullable: true, example: Перекази про домовика }
+              categoryId: { type: integer, nullable: true, description: Номер наявної категорії }
+              regionId: { type: integer, nullable: true, description: Номер наявного регіону }
+              isPublished: { type: boolean, example: true }
