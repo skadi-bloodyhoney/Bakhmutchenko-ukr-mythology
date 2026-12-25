@@ -7,6 +7,11 @@ services:
       dockerfile: Dockerfile.local
       secrets:
         - extra_ca
+  frontend:
+    build:
+      dockerfile: Dockerfile.local
+      secrets:
+        - extra_ca
 
 secrets:
   extra_ca:

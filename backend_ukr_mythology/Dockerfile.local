@@ -16,6 +16,12 @@ RUN --mount=type=secret,id=extra_ca,required=false \
 COPY src ./src
 COPY database ./database
 
+# Оновлення системних пакетів і видалення npm: серверу він не потрібен, а містить вразливі бібліотеки
+RUN --mount=type=secret,id=extra_ca,required=false \
+    if [ -f /run/secrets/extra_ca ]; then export SSL_CERT_FILE=/run/secrets/extra_ca; fi; \
+    apk upgrade --no-cache \
+  && rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx /opt/yarn* /usr/local/bin/yarn*
+
 # Запуск від непривілейованого користувача
 USER node
 EXPOSE 3000
