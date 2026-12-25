@@ -1,52 +1,124 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import './App.css'
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000'
 
+const EXAMPLES = ['Мавка', 'Перун', 'Велес']
+
+// Розділи меню. field — поле об'єкта, яке показує картка.
+const SECTIONS = {
+  creatures: { title: 'Міфологічні істоти', type: 'Міфологічна істота', field: 'shortDescription' },
+  gods: { title: 'Боги', type: 'Бог', field: 'shortDescription' },
+  symbols: { title: 'Символи', field: 'symbols' },
+  myths: { title: 'Міфи та легенди', field: 'myths' }
+}
+
+const CARDS = [
+  { id: 'creatures', symbol: '☽', title: 'Міфологічні істоти', text: 'Духи, демони та фантастичні створіння української міфологічної традиції.' },
+  { id: 'gods', symbol: '☼', title: 'Боги та божества', text: 'Боги, надприродні сили та образи давнього міфологічного світу.' },
+  { id: 'symbols', symbol: '◉', title: 'Символи та знаки', text: 'Стихії, рослини й предмети, пов’язані з кожним міфологічним образом.' }
+]
+
+function errorText(status) {
+  if (status === 400) return 'Запит некоректний. Перевірте його й спробуйте ще раз.'
+  if (status === 429) return 'Забагато запитів. Спробуйте ще раз за хвилину.'
+  return 'На сервері сталася помилка. Спробуйте пізніше.'
+}
+
 function App() {
   const [search, setSearch] = useState('')
-  const [results, setResults] = useState([])
+  const [catalog, setCatalog] = useState(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
+  const [notFound, setNotFound] = useState('')
   const [selectedObject, setSelectedObject] = useState(null)
+  const [menuOpen, setMenuOpen] = useState(false)
+  const lastRequest = useRef(0)
 
-  const searchObjects = async () => {
-    if (!search.trim()) {
-      setResults([])
-      setSelectedObject(null)
-      setError('')
+  const reset = () => {
+    lastRequest.current += 1
+    setCatalog(null)
+    setSelectedObject(null)
+    setError('')
+    setNotFound('')
+    setLoading(false)
+    setMenuOpen(false)
+  }
+
+  const loadObjects = async (params, title, field, query = '') => {
+    reset()
+    const request = lastRequest.current
+    setLoading(true)
+
+    let message = ''
+    let items = []
+    try {
+      const response = await fetch(`${API_URL}/api/mythological-objects?${new URLSearchParams(params)}`)
+      if (response.ok) {
+        const { data } = await response.json()
+        items = (data || []).filter((object) => query || object[field])
+      } else {
+        message = errorText(response.status)
+      }
+    } catch {
+      message = 'Не вдалося підключитися до сервера.'
+    }
+
+    // Поки чекали на відповідь, користувач міг обрати інший розділ.
+    if (request !== lastRequest.current) return
+    setLoading(false)
+    if (message) setError(message)
+    else if (items.length > 0) setCatalog({ title, field, items })
+    else setNotFound(query || title)
+  }
+
+  const searchObjects = (text = search) => {
+    const query = text.trim()
+    if (loading) return
+    if (!query) {
+      reset()
+      setError('Введіть назву об’єкта.')
       return
     }
+    setSearch(query)
+    loadObjects({ search: query }, 'Результати пошуку', 'shortDescription', query)
+  }
 
-    setLoading(true)
-    setError('')
+  const openSection = (id) => {
+    const { title, type, field } = SECTIONS[id]
+    setSearch('')
+    loadObjects(type ? { type } : {}, title, field)
+  }
 
-    try {
-      const response = await fetch(
-        `${API_URL}/api/mythological-objects?search=${encodeURIComponent(search)}`
-      )
+  const goHome = () => {
+    reset()
+    setSearch('')
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
 
-      if (!response.ok) {
-        throw new Error('Не вдалося отримати дані')
-      }
-
-      const data = await response.json()
-      setResults(data.data || [])
-    } catch {
-      setError('Не вдалося підключитися до сервера.')
-      setResults([])
-    } finally {
-      setLoading(false)
-    }
+  const closeDetails = () => {
+    setSelectedObject(null)
+    document.getElementById('results')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   }
 
   useEffect(() => {
-    if (selectedObject) {
-      document.getElementById('object-details')?.scrollIntoView({
-        behavior: 'smooth',
-        block: 'start'
-      })
+    if (catalog) {
+      document.getElementById('results')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
     }
+  }, [catalog])
+
+  useEffect(() => {
+    if (!selectedObject) return undefined
+
+    document.getElementById('object-details')?.scrollIntoView({
+      behavior: 'smooth',
+      block: 'start'
+    })
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') closeDetails()
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
   }, [selectedObject])
 
   return (
@@ -62,12 +134,19 @@ function App() {
 
       <header className="header">
         <div className="logo">ᛉ</div>
-        <nav>
-          <a href="#">Головна</a>
-          <a href="#">Міфологічні істоти</a>
-          <a href="#">Боги</a>
-          <a href="#">Символи</a>
-          <a href="#">Міфи та легенди</a>
+        <button
+          className="menu-button"
+          aria-label="Меню"
+          aria-expanded={menuOpen}
+          onClick={() => setMenuOpen(!menuOpen)}
+        >
+          <span /><span /><span />
+        </button>
+        <nav className={menuOpen ? 'open' : ''}>
+          <button onClick={goHome}>Головна</button>
+          {Object.entries(SECTIONS).map(([id, section]) => (
+            <button key={id} onClick={() => openSection(id)}>{section.title}</button>
+          ))}
         </nav>
       </header>
 
@@ -87,7 +166,6 @@ function App() {
 
           <p className="description">
             Досліджуйте міфологічних істот, богів, символи,
-            <br />
             міфи та легенди українського народу.
           </p>
 
@@ -95,31 +173,50 @@ function App() {
             <input
               type="text"
               value={search}
-              onChange={(e) => setSearch(e.target.value)}
+              onChange={(e) => {
+                setSearch(e.target.value)
+                setError('')
+              }}
               onKeyDown={(e) => {
                 if (e.key === 'Enter') searchObjects()
               }}
               placeholder="Знайти міфологічний об'єкт..."
+              aria-label="Пошук міфологічного об'єкта"
+              maxLength={100}
             />
-            <button onClick={searchObjects}>Пошук</button>
+            <button onClick={() => searchObjects()} disabled={loading || !search.trim()}>
+              {loading ? 'Шукаємо…' : 'Пошук'}
+            </button>
           </div>
 
-          {loading && <p className="status">Завантаження...</p>}
-          {error && <p className="error">{error}</p>}
+          <div aria-live="polite">
+            {loading && <p className="status">Завантаження…</p>}
+            {error && <p className="error">{error}</p>}
+            {notFound && (
+              <p className="status">
+                За запитом «{notFound}» нічого не знайдено. Спробуйте:{' '}
+                {EXAMPLES.map((name) => (
+                  <button className="example" key={name} onClick={() => searchObjects(name)}>
+                    {name}
+                  </button>
+                ))}
+              </p>
+            )}
+          </div>
 
           <div className="ornament-bottom">─────── ◇ ───────</div>
         </section>
 
-        {results.length > 0 && (
-          <section className="results">
+        {catalog && (
+          <section className="results" id="results">
             <div className="section-heading">
               <span className="heading-symbol">✦</span>
-              <h2>Результати пошуку</h2>
+              <h2>{catalog.title}</h2>
               <span className="heading-symbol">✦</span>
             </div>
 
             <div className="result-list">
-              {results.map((object) => (
+              {catalog.items.map((object) => (
                 <div className="result-card" key={object.id}>
                   <div className="card-decoration">◇</div>
                   <span className="result-type">
@@ -127,7 +224,7 @@ function App() {
                   </span>
                   <h3>{object.name}</h3>
                   <p>
-                    {object.shortDescription ||
+                    {object[catalog.field] ||
                       object.description ||
                       'Опис відсутній.'}
                   </p>
@@ -148,7 +245,7 @@ function App() {
             <div className="details-frame">
               <button
                 className="close-details"
-                onClick={() => setSelectedObject(null)}
+                onClick={closeDetails}
                 aria-label="Закрити"
               >
                 ×
@@ -201,35 +298,16 @@ function App() {
           </div>
 
           <div className="cards">
-            <div className="card">
-              <div className="card-symbol">𓆩</div>
-              <h3>Міфологічні істоти</h3>
-              <p>
-                Духи, демони та фантастичні створіння
-                української міфологічної традиції.
-              </p>
-              <span className="card-line">─── ◇ ───</span>
-            </div>
-
-            <div className="card">
-              <div className="card-symbol">☼</div>
-              <h3>Боги та божества</h3>
-              <p>
-                Боги, надприродні сили та образи
-                давнього міфологічного світу.
-              </p>
-              <span className="card-line">─── ◇ ───</span>
-            </div>
-
-            <div className="card">
-              <div className="card-symbol">◉</div>
-              <h3>Символи та обереги</h3>
-              <p>
-                Символіка, орнаменти, амулети
-                та традиційні оберегові мотиви.
-              </p>
-              <span className="card-line">─── ◇ ───</span>
-            </div>
+            {CARDS.map((card) => (
+              <div className="card" key={card.id}>
+                <div className="card-symbol">{card.symbol}</div>
+                <h3>
+                  <button onClick={() => openSection(card.id)}>{card.title}</button>
+                </h3>
+                <p>{card.text}</p>
+                <span className="card-line">─── ◇ ───</span>
+              </div>
+            ))}
           </div>
         </section>
       </main>

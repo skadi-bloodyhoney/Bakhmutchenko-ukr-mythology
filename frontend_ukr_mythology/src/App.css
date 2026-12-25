@@ -84,17 +84,30 @@ nav {
   gap: 28px;
 }
 
-nav a {
+nav button {
+  padding: 0;
+  min-height: 44px;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
   color: #e5d9d0;
-  text-decoration: none;
-  font-size: 12px;
-  letter-spacing: 0.08em;
+  font-size: 14px;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   transition: 0.25s ease;
 }
 
-nav a:hover {
+nav button:hover {
   color: var(--accent-light);
+}
+
+.app button:focus-visible {
+  outline: 2px solid var(--accent-light);
+  outline-offset: 3px;
+}
+
+.menu-button {
+  display: none;
 }
 
 .hero {
@@ -125,7 +138,7 @@ nav a:hover {
 .subtitle {
   margin: 0 0 18px;
   color: var(--accent-light);
-  font-size: 11px;
+  font-size: 13px;
   letter-spacing: 0.3em;
   font-weight: 600;
 }
@@ -152,7 +165,7 @@ nav a:hover {
 }
 
 .description {
-  max-width: 650px;
+  max-width: 560px;
   margin: 30px 0 34px;
   color: #ded2c9;
   line-height: 1.8;
@@ -187,16 +200,22 @@ nav a:hover {
   border: 0;
   cursor: pointer;
   color: #fff7f0;
-  background: linear-gradient(135deg, #a84e31, #cf7049);
+  background: linear-gradient(135deg, #a84e31, #ab5334);
   transition: 0.25s ease;
 }
 
 .search button {
+  min-width: 125px;
   padding: 0 27px;
   font-weight: 600;
 }
 
-.search button:hover,
+.search button:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.search button:enabled:hover,
 .details-button:hover {
   transform: translateY(-1px);
   filter: brightness(1.12);
@@ -213,6 +232,16 @@ nav a:hover {
 
 .error {
   color: #ee9a85;
+}
+
+.example {
+  padding: 6px 8px;
+  border: 0;
+  background: transparent;
+  color: var(--accent-light);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
 }
 
 .results,
@@ -278,7 +307,7 @@ nav a:hover {
   display: inline-block;
   margin-bottom: 18px;
   color: var(--accent-light);
-  font-size: 10px;
+  font-size: 12px;
   letter-spacing: 0.15em;
   text-transform: uppercase;
 }
@@ -320,6 +349,22 @@ nav a:hover {
   font-size: 22px;
 }
 
+.card h3 button {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+/* Натискати можна на всю картку, а не лише на заголовок */
+.card h3 button::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
 .card-line {
   display: block;
   margin-top: 25px;
@@ -338,7 +383,7 @@ nav a:hover {
 .footer p {
   margin: 18px 0 0;
   color: #a79a91;
-  font-size: 10px;
+  font-size: 12px;
   letter-spacing: 0.25em;
 }
 
@@ -360,7 +405,7 @@ nav a:hover {
 .symbol-7 { top: 46%; left: 4%; font-size: 36px; }
 .symbol-8 { top: 82%; right: 28%; font-size: 45px; }
 
-@media (max-width: 850px) {
+@media (max-width: 1050px) {
   .header {
     padding: 15px 5%;
     flex-direction: column;
@@ -370,9 +415,11 @@ nav a:hover {
   nav {
     flex-wrap: wrap;
     justify-content: center;
-    gap: 12px 18px;
+    gap: 0 18px;
   }
+}
 
+@media (max-width: 850px) {
   .hero {
     min-height: 580px;
     padding-top: 70px;
@@ -380,15 +427,87 @@ nav a:hover {
 
   .result-list,
   .cards {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, 1fr);
   }
 
-  .description br {
+  .cards .card:last-child {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 760px) {
+  .header {
+    min-height: 64px;
+    padding: 10px 5%;
+    flex-direction: row;
+  }
+
+  .logo {
+    width: 36px;
+    height: 36px;
+    font-size: 20px;
+  }
+
+  .menu-button {
+    width: 44px;
+    height: 44px;
+    padding: 0 10px;
+    display: grid;
+    align-content: center;
+    gap: 6px;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  .menu-button span {
+    height: 2px;
+    background: var(--accent-light);
+  }
+
+  nav {
     display: none;
+  }
+
+  nav.open {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    padding: 10px 5% 18px;
+    display: grid;
+    justify-content: stretch;
+    gap: 0;
+    background: #08090c;
+    border-bottom: 1px solid var(--line);
+  }
+
+  nav button {
+    text-align: left;
+  }
+}
+
+@media (max-width: 600px) {
+  .result-list,
+  .cards {
+    grid-template-columns: 1fr;
   }
 }
 
 @media (max-width: 520px) {
+  .subtitle {
+    text-wrap: balance;
+    letter-spacing: 0.12em;
+  }
+
+  .section-heading {
+    gap: 12px;
+  }
+
+  .section-heading h2 {
+    font-size: 24px;
+  }
+
   .hero h1 {
     font-size: 50px;
   }
@@ -455,8 +574,14 @@ nav a:hover {
 
 .close-details {
   position: absolute;
-  top: 17px;
-  right: 20px;
+  top: 10px;
+  right: 10px;
+  z-index: 1;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  display: grid;
+  place-items: center;
   border: 0;
   background: transparent;
   color: #d7c9c0;
@@ -492,7 +617,7 @@ nav a:hover {
 
 .details-type {
   color: var(--accent-light);
-  font-size: 10px;
+  font-size: 12px;
   letter-spacing: 0.18em;
   text-transform: uppercase;
 }
@@ -529,7 +654,7 @@ nav a:hover {
   display: block;
   margin-bottom: 10px;
   color: var(--accent-light);
-  font-family: 'Cinzel', serif;
+  font-family: 'Ruslan Display', 'Cinzel', serif;
   font-size: 18px;
 }
 
