@@ -1,4 +1,4 @@
-# Локальний запуск backend + MySQL однією командою:
+# Локальний запуск сайту, backend і MySQL однією командою:
 #   docker compose up --build
 # Змінні беруться з файлу .env поруч (див. .env.example).
 
@@ -9,6 +9,9 @@ services:
     environment:
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Вкажіть MYSQL_ROOT_PASSWORD у .env}
       MYSQL_DATABASE: ukrainian_mythology
+      # Окремий користувач: має права лише на базу застосунку
+      MYSQL_USER: mythology_app
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?Вкажіть MYSQL_PASSWORD у .env}
     command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci"]
     volumes:
       - db_data:/var/lib/mysql
@@ -31,14 +34,27 @@ services:
       DB_HOST: db
       DB_PORT: 3306
       DB_NAME: ukrainian_mythology
-      DB_USER: root
-      DB_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      DB_USER: mythology_app
+      DB_PASSWORD: ${MYSQL_PASSWORD}
       ADMIN_API_KEY: ${ADMIN_API_KEY:-}
       CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:5173}
+      RATE_LIMIT_MAX: ${RATE_LIMIT_MAX:-300}
+      RATE_LIMIT_WRITE_MAX: ${RATE_LIMIT_WRITE_MAX:-30}
       LOG_LEVEL: ${LOG_LEVEL:-info}
       LOG_COLOR: ${LOG_COLOR:-false}
     ports:
       - "${BACKEND_PORT:-3000}:3000"
+
+  frontend:
+    build:
+      context: ./frontend_ukr_mythology
+      args:
+        VITE_API_URL: ${VITE_API_URL:-http://localhost:${BACKEND_PORT:-3000}}
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "${FRONTEND_PORT:-5173}:8080"
 
 volumes:
   db_data:

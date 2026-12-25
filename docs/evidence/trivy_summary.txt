@@ -1,0 +1,8 @@
+backend v1.2.0
+  ukrmyth-before:1.2.0 (alpine 3.25.1): CRITICAL: 0, HIGH: 3, MEDIUM: 6, LOW: 3
+  Node.js: CRITICAL: 0, HIGH: 23, MEDIUM: 7, LOW: 0
+backend v1.3.0
+  dast-backend:latest (alpine 3.25.1): CRITICAL: 0, HIGH: 0, MEDIUM: 0, LOW: 0
+  Node.js: CRITICAL: 0, HIGH: 0, MEDIUM: 0, LOW: 0
+frontend v1.3.0
+  dast-frontend:latest (alpine 3.25.1): CRITICAL: 0, HIGH: 0, MEDIUM: 0, LOW: 0

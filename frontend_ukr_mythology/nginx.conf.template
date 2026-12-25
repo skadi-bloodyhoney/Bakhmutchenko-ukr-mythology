@@ -1,0 +1,53 @@
+# ${PORT} і ${VITE_API_URL} підставляються під час запуску контейнера
+
+worker_processes auto;
+pid /tmp/nginx.pid;
+error_log /dev/stderr warn;
+
+events {
+    worker_connections 1024;
+}
+
+http {
+    include /etc/nginx/mime.types;
+    default_type application/octet-stream;
+    sendfile on;
+    access_log /dev/stdout;
+
+    # Контейнер працює без прав root, тому тимчасові файли лежать у /tmp
+    client_body_temp_path /tmp/client_body;
+    proxy_temp_path /tmp/proxy;
+    fastcgi_temp_path /tmp/fastcgi;
+    uwsgi_temp_path /tmp/uwsgi;
+    scgi_temp_path /tmp/scgi;
+
+    # Файли в assets мають хеш у назві, тому їх можна кешувати надовго; сторінку — ні
+    map $uri $cache_policy {
+        default       "no-cache";
+        ~^/assets/    "public, max-age=31536000, immutable";
+    }
+
+    server {
+        listen ${PORT};
+        root /usr/share/nginx/html;
+        server_tokens off;
+
+        gzip on;
+        gzip_types text/css application/javascript image/svg+xml;
+
+        # Браузер виконує лише власні скрипти сайту; дозволено Google Fonts і запити до свого API
+        add_header Content-Security-Policy "default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src ${VITE_API_URL}; base-uri 'none'; form-action 'self'; frame-ancestors 'none'" always;
+        add_header X-Frame-Options "DENY" always;
+        add_header X-Content-Type-Options "nosniff" always;
+        add_header Referrer-Policy "no-referrer" always;
+        add_header Permissions-Policy "camera=(), geolocation=(), microphone=()" always;
+        add_header Strict-Transport-Security "max-age=31536000" always;
+        add_header Cross-Origin-Opener-Policy "same-origin" always;
+        add_header Cross-Origin-Resource-Policy "same-origin" always;
+        add_header Cache-Control $cache_policy always;
+
+        location / {
+            try_files $uri $uri/ =404;
+        }
+    }
+}

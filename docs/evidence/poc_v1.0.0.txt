@@ -1,0 +1,3 @@
+POST з полями id=777, isPublished=false, без ключа -> 201 {"id":777,"name":"Чернетка","type":"Дух","shortDescription":"Прихований запис","description":"Запис без ключа адміністратора","imageUrl":null,"symbols
+GET ?published=false -> 200 {"count":1,"data":[{"id":777,"name":"Чернетка","type":"Дух","shortDescription":"Прихований запис","description":"Запис без ключа адміністратора","imageUrl":null,"symbols":null,"myths":null,"isPublishe
+DELETE /777 без ключа -> 200 {"message":"Об’єкт успішно видалено"}
