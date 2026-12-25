@@ -5,13 +5,14 @@ const apiRoutes = require('./routes');
 const healthRoute = require('./routes/health');
 const errorHandler = require('./middleware/errorHandler');
 const { requestLogger } = require('./middleware/requestLogger');
-const { apiLimiter, writeLimiter } = require('./middleware/rateLimiter');
+const { apiLimiter, writeLimiter, limitFrom } = require('./middleware/rateLimiter');
 const { parseOrigins } = require('./utils/parseOrigins');
 
 const app = express();
 
-// Хостинг стоїть за одним проксі: без цього req.ip — адреса проксі, а не клієнта
-app.set('trust proxy', 1);
+// Railway проводить запит через два проксі. З меншим числом req.ip — адреса проксі,
+// і всі відвідувачі ділять один ліміт запитів; з більшим клієнт може підробити адресу.
+app.set('trust proxy', limitFrom(process.env.TRUST_PROXY_HOPS, 2));
 app.use(requestLogger);
 app.use(helmet());
 const allowedOrigins = parseOrigins(process.env.CORS_ORIGIN);
